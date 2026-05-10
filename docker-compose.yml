@@ -1,0 +1,55 @@
+services:
+  envoy:
+    image: envoyproxy/envoy:v1.28-latest
+    ports:
+      - "8080:8080" # Envoy listener
+      - "9901:9901" # Envoy admin UI
+    volumes:
+      - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml
+      - ./envoy/certs:/etc/envoy/certs
+    depends_on:
+      - backend-api
+
+  backend-api:
+    build: 
+      context: .
+      dockerfile: service/Dockerfile
+    ports:
+      - "5000:5000"
+      - "4040:4040"
+    environment:
+      - SPARK_MASTER_URL=spark://spark-master:7077
+    volumes:
+      - ./spark/data:/app/data
+    depends_on:
+      - spark-master
+
+  spark-master:
+    image: bitnamilegacy/spark:3.5.0
+    user: root
+    environment:
+      - SPARK_MODE=master
+    ports:
+      - "8081:8080"  # Spark UI
+      - "7077:7077"
+    volumes:
+      - ./spark/jobs:/opt/spark/scripts
+      - ./spark/data:/opt/spark/data
+      - ./spark/data:/app/data
+      - ./config:/opt/spark/config
+
+  spark-worker:
+    image: bitnamilegacy/spark:3.5.0
+    user: root
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_CORE_LIMIT=2
+      - SPARK_WORKER_MEMORY=2G
+    depends_on:
+      - spark-master
+    volumes:
+      - ./spark/jobs:/opt/spark/scripts
+      - ./spark/data:/opt/spark/data
+      - ./spark/data:/app/data
+      - ./config:/opt/spark/config

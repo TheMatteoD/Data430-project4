@@ -1,0 +1,7 @@
+trimmed-instructions.txt
+docs/
+spark/jobs/__pycache__
+spark/jobs/generators/__pycache__
+.w-venv/ 
+.l-venv/ 
+# spark/data/

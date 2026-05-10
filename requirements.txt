@@ -1,0 +1,8 @@
+faker
+pandas
+PyYAML
+numpy
+fastapi
+uvicorn[standard]
+pyspark==3.5.0
+pyjwt
